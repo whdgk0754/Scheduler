@@ -20,7 +20,7 @@ public class Employee {
 
     private String name;
     private boolean isSenior;
-    private String role;
+    //private String role;
     private Long maxHour;
     //private String email;
 

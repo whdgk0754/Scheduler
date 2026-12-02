@@ -28,6 +28,7 @@ public class EmployeeService {
                 .orElseThrow(()-> new IllegalArgumentException("Employee not found: " + id));
     }
 
+    public Employee saveEmployee(Employee employee){return employeeRepository.save(employee);}
 
 
 

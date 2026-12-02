@@ -3,9 +3,7 @@ package org.example.controller;
 import lombok.RequiredArgsConstructor;
 import org.example.domain.Employee;
 import org.example.service.EmployeeService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
-import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -23,4 +21,6 @@ public class EmployeeController {
     }
 
 
+    @PostMapping
+    public Employee saveEmployee(@RequestBody Employee employee){ return employeeService.saveEmployee(employee);}
 }

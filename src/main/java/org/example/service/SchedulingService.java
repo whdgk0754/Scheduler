@@ -125,6 +125,7 @@ public class SchedulingService {
 
             Optional<Schedule> scheduleOptional = autoAssign(s);
 
+//            should be returned unfilled shifts and check with(existsByShift method)
             if (scheduleOptional.isPresent()) {
                 schedule = scheduleOptional.get();
 

@@ -4,6 +4,7 @@ package org.example.service;
 
 import org.example.domain.Availability;
 import org.example.domain.Employee;
+import org.example.domain.Schedule;
 import org.example.domain.Shift;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -16,11 +17,12 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.LocalTime;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 public class SchedulingServiceTest {
@@ -28,6 +30,7 @@ public class SchedulingServiceTest {
     Employee employee;
     Shift shift;
     LocalDate date;
+    Schedule schedule;
 
     @Mock
     AvailabilityService availabilityService;
@@ -123,5 +126,128 @@ public class SchedulingServiceTest {
     }
 
 
+    @Test
+    void scheduleAlreadyAssigned_returnEmptyOptional(){
 
+        boolean exist = true;
+
+        when(scheduleService.existsByShift(shift))
+                .thenReturn(exist);
+
+
+
+        Optional<Schedule> result = schedulingService.autoAssign(shift);
+        assertTrue(result.isEmpty());
+
+        verify(scheduleService, never()).saveSchedule(any());
+
+    }
+
+    @Test
+    void noneEligibleEmployee_returnEmptyOptional(){
+        boolean exist = false;
+        when(scheduleService.existsByShift(shift))
+                .thenReturn(exist);
+
+        shift.setNeedSenior(true);
+        employee.setSenior(false);
+
+        List<Employee> employeeListMock = new ArrayList<>();
+        employeeListMock.add(employee);
+        when(employeeService.getAllEmployee())
+                .thenReturn(employeeListMock);
+
+
+
+        Optional<Schedule> result = schedulingService.autoAssign(shift);
+        assertTrue(result.isEmpty());
+
+        verify(scheduleService, never()).saveSchedule(any());
+    }
+
+    @Test
+    void overTwoEmployeeEligible_assignToLowerAssignedHoursEmployee(){
+        Employee employeeA = new Employee();
+        Employee employeeB = new Employee();
+        Employee employeeC = new Employee();
+
+        employeeA.setName("A");
+        employeeB.setName("B");
+        employeeC.setName("C");
+
+        List<Employee> employeeListMock = List.of(employeeA, employeeB, employeeC);
+
+        when(employeeService.getAllEmployee())
+                .thenReturn(employeeListMock);
+
+        long assignedHourA = 35L;
+        long assignedHourB = 10L;
+        long assignedHourC = 5L;
+
+
+        when(scheduleService.getAssignedMinutes(employeeA, shift.getDate()))
+                .thenReturn(assignedHourA);
+        when(scheduleService.getAssignedMinutes(employeeB, shift.getDate()))
+                .thenReturn(assignedHourB);
+        when(scheduleService.getAssignedMinutes(employeeC, shift.getDate()))
+                .thenReturn(assignedHourC);
+
+//invocationOnMock
+        when(scheduleService.saveSchedule(any()))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+
+        Optional<Schedule> result = schedulingService.autoAssign(shift);
+
+
+
+
+        assertEquals(employeeC, result.get().getEmployee());
+
+
+
+
+    }
+
+    @Test
+    void lowestAssignedIsIneligible_picksNextLowestEligible(){
+        Employee employeeA = new Employee();
+        Employee employeeB = new Employee();
+        Employee employeeC = new Employee();
+
+        employeeA.setName("A");
+        employeeB.setName("B");
+        employeeC.setName("C");
+        employeeA.setSenior(true);
+        employeeB.setSenior(true);
+        employeeC.setSenior(false);
+
+        shift.setNeedSenior(true);
+
+
+        List<Employee> employeeListMock = List.of(employeeA, employeeB, employeeC);
+
+        when(employeeService.getAllEmployee())
+                .thenReturn(employeeListMock);
+
+        long assignedHourA = 35L;
+        long assignedHourB = 10L;
+
+
+        when(scheduleService.getAssignedMinutes(employeeA, shift.getDate()))
+                .thenReturn(assignedHourA);
+        when(scheduleService.getAssignedMinutes(employeeB, shift.getDate()))
+                .thenReturn(assignedHourB);
+
+
+//invocationOnMock
+        when(scheduleService.saveSchedule(any()))
+                .thenAnswer(inv -> inv.getArgument(0));
+
+
+        Optional<Schedule> result = schedulingService.autoAssign(shift);
+
+        assertEquals(employeeB, result.get().getEmployee());
+
+    }
 }

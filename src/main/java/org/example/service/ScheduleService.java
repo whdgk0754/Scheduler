@@ -25,6 +25,10 @@ public class ScheduleService {
         return scheduleRepository.findByEmployeeAndShift_DateBetween(employee, weekStart, weekEnd);
     }
 
+    public Schedule getScheduleById(Long scheduleId){
+        return scheduleRepository.findById(scheduleId)
+                .orElseThrow(()-> new IllegalArgumentException("Schedule not found: "+ scheduleId));
+    }
     public Long getAssignedMinutes(Employee employee, LocalDate date){
         LocalDate weekStart = date.with(DayOfWeek.MONDAY);
         LocalDate weekEnd = weekStart.plusDays(6);
@@ -49,4 +53,9 @@ public class ScheduleService {
     }
 
     public boolean existsByShift(Shift shift){return scheduleRepository.existsByShift(shift);}
+
+    public void deleteSchedule(Long scheduleId){
+        Schedule schedule = getScheduleById(scheduleId);
+        scheduleRepository.delete(schedule);
+    }
 }

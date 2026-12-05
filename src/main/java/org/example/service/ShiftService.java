@@ -23,6 +23,18 @@ public class ShiftService {
         return shiftRepository.findByDateBetween(start, end);
     }
 
-    
+    public Shift getShitById(Long shiftId){
+        return shiftRepository.findById(shiftId)
+            .orElseThrow(()-> new IllegalArgumentException("Shift not found: " + shiftId));
+    }
+
+    public Shift saveShift(Shift shift){return shiftRepository.save(shift);}
+
+    public void deleteShift(Long shiftId){
+        Shift shift = getShitById(shiftId);
+        shiftRepository.delete(shift);
+
+    }
+
 
 }

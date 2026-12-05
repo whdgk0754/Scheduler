@@ -23,4 +23,9 @@ public class EmployeeController {
 
     @PostMapping
     public Employee saveEmployee(@RequestBody Employee employee){ return employeeService.saveEmployee(employee);}
+
+    @DeleteMapping("/{employeeId}")
+    public void deleteEmployee(@PathVariable Long employeeId){
+        employeeService.deleteEmployee(employeeId);
+    }
 }

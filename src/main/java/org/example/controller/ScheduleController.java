@@ -36,4 +36,9 @@ public class ScheduleController {
         Employee employee = employeeService.getEmployeeById(employeeId);
         return scheduleService.getAssignedMinutes(employee, date);
     }
+
+    @DeleteMapping("/{scheduleId}")
+    public void deleteSchedule(@PathVariable Long scheduleId){
+        scheduleService.deleteSchedule(scheduleId);
+    }
 }

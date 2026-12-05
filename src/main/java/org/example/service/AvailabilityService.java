@@ -26,5 +26,18 @@ public class AvailabilityService {
         return availabilityRepository.findByEmployeeAndDayOfWeek(employee, dayOfWeek);
     }
 
+    public Availability saveAvailability(Availability availability){
+        return availabilityRepository.save(availability);
+    }
 
+    public Availability getAvailabilityById(Long availabilityId){
+        return availabilityRepository.findById(availabilityId)
+                .orElseThrow(()-> new IllegalArgumentException("Availability not found: "+ availabilityId));
+
+    }
+    public void deleteAvailability(Long availabilityId){
+        Availability availability = getAvailabilityById(availabilityId);
+
+        availabilityRepository.delete(availability);
+    }
 }

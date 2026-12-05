@@ -3,9 +3,7 @@ package org.example.controller;
 import lombok.RequiredArgsConstructor;
 import org.example.domain.Availability;
 import org.example.service.AvailabilityService;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
@@ -20,5 +18,15 @@ public class AvailabilityController {
     @GetMapping
     public List<Availability> getAllAvailability(){
         return availabilityService.getAllAvailability();
+    }
+
+    @PostMapping
+    public Availability saveAvailability(@RequestBody Availability availability){
+        return availabilityService.saveAvailability(availability);
+    }
+
+    @DeleteMapping("/{availabilityId}")
+    public void deleteAvailability(@PathVariable Long availabilityId){
+        availabilityService.deleteAvailability(availabilityId);
     }
 }

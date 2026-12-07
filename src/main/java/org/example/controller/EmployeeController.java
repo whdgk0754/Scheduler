@@ -20,6 +20,8 @@ public class EmployeeController {
         return employeeService.getAllEmployee();
     }
 
+    @GetMapping("/{employeeId}")
+    public Employee getEmployee(@PathVariable Long employeeId){return employeeService.getEmployeeById(employeeId);}
 
     @PostMapping
     public Employee saveEmployee(@RequestBody Employee employee){ return employeeService.saveEmployee(employee);}

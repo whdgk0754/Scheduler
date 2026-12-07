@@ -3,6 +3,7 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.domain.Employee;
+import org.example.exception.NotFoundException;
 import org.example.repository.EmployeeRepository;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +26,7 @@ public class EmployeeService {
 
     public Employee getEmployeeById(Long id){
         return employeeRepository.findById(id)
-                .orElseThrow(()-> new IllegalArgumentException("Employee not found: " + id));
+                .orElseThrow(()-> new NotFoundException("Employee not found: " + id));
     }
 
     public Employee saveEmployee(Employee employee){return employeeRepository.save(employee);}

@@ -2,6 +2,7 @@ package org.example.service;
 
 import lombok.RequiredArgsConstructor;
 import org.example.domain.Shift;
+import org.example.exception.NotFoundException;
 import org.example.repository.ShiftRepository;
 import org.springframework.stereotype.Service;
 
@@ -25,7 +26,7 @@ public class ShiftService {
 
     public Shift getShitById(Long shiftId){
         return shiftRepository.findById(shiftId)
-            .orElseThrow(()-> new IllegalArgumentException("Shift not found: " + shiftId));
+            .orElseThrow(()-> new NotFoundException("Shift not found: " + shiftId));
     }
 
     public Shift saveShift(Shift shift){return shiftRepository.save(shift);}

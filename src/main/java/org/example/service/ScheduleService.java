@@ -3,6 +3,7 @@ package org.example.service;
 import lombok.RequiredArgsConstructor;
 import org.example.domain.Employee;
 import org.example.domain.Schedule;
+import org.example.exception.NotFoundException;
 import org.example.repository.ScheduleRepository;
 import org.springframework.stereotype.Service;
 import org.example.domain.Shift;
@@ -27,7 +28,7 @@ public class ScheduleService {
 
     public Schedule getScheduleById(Long scheduleId){
         return scheduleRepository.findById(scheduleId)
-                .orElseThrow(()-> new IllegalArgumentException("Schedule not found: "+ scheduleId));
+                .orElseThrow(()-> new NotFoundException("Schedule not found: "+ scheduleId));
     }
     public Long getAssignedMinutes(Employee employee, LocalDate date){
         LocalDate weekStart = date.with(DayOfWeek.MONDAY);

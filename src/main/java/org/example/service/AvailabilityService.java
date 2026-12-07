@@ -3,6 +3,7 @@ package org.example.service;
 import lombok.RequiredArgsConstructor;
 import org.example.domain.Availability;
 import org.example.domain.Employee;
+import org.example.exception.NotFoundException;
 import org.example.repository.AvailabilityRepository;
 import org.springframework.stereotype.Service;
 
@@ -32,7 +33,7 @@ public class AvailabilityService {
 
     public Availability getAvailabilityById(Long availabilityId){
         return availabilityRepository.findById(availabilityId)
-                .orElseThrow(()-> new IllegalArgumentException("Availability not found: "+ availabilityId));
+                .orElseThrow(()-> new NotFoundException("Availability not found: "+ availabilityId));
 
     }
     public void deleteAvailability(Long availabilityId){

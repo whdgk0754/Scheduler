@@ -38,6 +38,8 @@ public class SchedulingServiceTest {
     ScheduleService scheduleService;
     @Mock
     EmployeeService employeeService;
+    @Mock
+    ShiftService shiftService;
 
     @InjectMocks
     SchedulingService schedulingService;
@@ -248,6 +250,34 @@ public class SchedulingServiceTest {
         Optional<Schedule> result = schedulingService.autoAssign(shift);
 
         assertEquals(employeeB, result.get().getEmployee());
+
+    }
+
+    @Test
+    void allocatedShift_isExcludedFromResult(){
+        List<Shift> shiftList = new ArrayList<>();
+        List<Shift> result;
+        Shift allocatedShift = new Shift();
+        allocatedShift.setNeedSenior(true);
+        Shift notAllocatedShift = new Shift();
+        allocatedShift.setDate(date);
+        notAllocatedShift.setDate(date);
+        shiftList.add(allocatedShift);
+        shiftList.add(notAllocatedShift);
+
+        when(shiftService.getShiftsBetweenDate(any(),any())).thenReturn(shiftList);
+
+        when(scheduleService.existsByShift(allocatedShift)).thenReturn(true);
+        when(scheduleService.existsByShift(notAllocatedShift)).thenReturn(false);
+
+
+        result = schedulingService.getUnfilledShifts(date);
+
+        assertEquals(1, result.size());
+        assertEquals(notAllocatedShift, result.get(0));
+
+
+
 
     }
 }

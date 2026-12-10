@@ -6,6 +6,7 @@ import org.example.exception.NotFoundException;
 import org.example.repository.ShiftRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -36,6 +37,7 @@ public class ShiftService {
         shiftRepository.delete(shift);
 
     }
+
 
 
 }

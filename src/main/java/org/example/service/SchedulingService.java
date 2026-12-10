@@ -13,19 +13,22 @@ import javax.swing.text.html.Option;
 import java.time.DayOfWeek;
 import java.time.Duration;
 import java.time.LocalDate;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
+
+
 public class SchedulingService {
 
     private final AvailabilityService availabilityService;
     private final ShiftService shiftService;
     private final ScheduleService scheduleService;
     private final EmployeeService employeeService;
+
+    private LocalDate getWeekStart(LocalDate date){
+        return date.with(DayOfWeek.MONDAY);
+    }
 
     public boolean isEligible(Employee employee, Shift shift){
             Optional<Availability> availability = availabilityService.getByEmployeeAndDay
@@ -144,5 +147,26 @@ public class SchedulingService {
     }
 
 
+    public List<Shift> getUnfilledShifts(LocalDate date){
+
+
+        List<Shift> unfilledShiftList = new ArrayList<>();
+        LocalDate weekStart = getWeekStart(date);
+        LocalDate weekEnd  = weekStart.plusDays(6);
+        List<Shift> weeklyShiftList = shiftService.getShiftsBetweenDate(weekStart, weekEnd);
+
+        for(Shift s: weeklyShiftList){
+            if(!scheduleService.existsByShift(s)){
+                unfilledShiftList.add(s);
+            }
+
+
+        }
+
+
+
+
+        return unfilledShiftList;
+    }
 
 }
